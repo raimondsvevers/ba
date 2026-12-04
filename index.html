@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Hub</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1a202c;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #cbd5e1;
+    }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-google {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      color: #3c4043;
+      border: 1px solid #dadce0;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .btn-google:hover { background: #f8f9fa; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 18px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+    .btn-outline:hover { background: var(--bg); color: var(--text); }
+
+    /* Main layout */
+    main {
+      max-width: 760px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    /* Composer */
+    .composer textarea {
+      width: 100%;
+      min-height: 90px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+    .composer textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    select {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .signin-prompt {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--muted);
+    }
+    .signin-prompt p { margin-bottom: 12px; }
+
+    /* Category Filters */
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Feed Posts */
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-author-name { font-weight: 600; font-size: 0.95rem; }
+    .post-time { font-size: 0.8rem; color: var(--muted); }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .post-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 14px;
+      font-size: 0.97rem;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .like-btn {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .like-btn:hover { background: var(--bg); }
+    .like-btn.liked { color: var(--primary); font-weight: 600; background: #eff6ff; }
+
+    .delete-btn {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 4px 8px;
+    }
+    .delete-btn:hover { color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">🌐 Community Hub</div>
+      <div class="auth-area" id="authArea">
+        <button class="btn-google" id="signInBtn">
+          <svg width="18" height="18" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          Sign in with Google
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="setupBanner" class="banner hidden">
+      <strong>Preview Mode:</strong> Replace <code>firebaseConfig</code> in the script with your Firebase project keys to enable real Google Sign-In and live database syncing.
+    </div>
+
+    <!-- Signed-in Post Composer -->
+    <section class="card composer hidden" id="composerCard">
+      <form id="postForm">
+        <textarea
+          id="postInput"
+          maxlength="1000"
+          placeholder="Share an update, ask a question, or start a discussion..."
+          required
+        ></textarea>
+        <div class="composer-footer">
+          <select id="categorySelect" aria-label="Post category">
+            <option value="General">General</option>
+            <option value="Question">Question</option>
+            <option value="Showcase">Showcase</option>
+          </select>
+          <button type="submit" class="btn-primary" id="publishBtn">Publish Post</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Signed-out Prompt -->
+    <section class="card signin-prompt" id="signInPrompt">
+      <p>Sign in with your Google account to create posts and like discussions.</p>
+      <button class="btn-google" id="promptSignInBtn">Sign in with Google</button>
+    </section>
+
+    <!-- Topic Filter Bar -->
+    <div class="filters" id="filterBar">
+      <button class="filter-btn active" data-category="All">All</button>
+      <button class="filter-btn" data-category="General">General</button>
+      <button class="filter-btn" data-category="Question">Question</button>
+      <button class="filter-btn" data-category="Showcase">Showcase</button>
+    </div>
+
+    <!-- Community Feed -->
+    <section class="feed" id="feed"></section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp,
+      updateDoc,
+      arrayUnion,
+      arrayRemove
+    } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. PASTE YOUR FIREBASE CONFIG HERE (from Firebase Console > Project Settings)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
+
+    // DOM references
+    const authArea = document.getElementById("authArea");
+    const composerCard = document.getElementById("composerCard");
+    const signInPrompt = document.getElementById("signInPrompt");
+    const setupBanner = document.getElementById("setupBanner");
+    const postForm = document.getElementById("postForm");
+    const postInput = document.getElementById("postInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const publishBtn = document.getElementById("publishBtn");
+    const filterBar = document.getElementById("filterBar");
+    const feedEl = document.getElementById("feed");
+
+    let currentUser = null;
+    let allPosts = [];
+    let activeCategory = "All";
+    let auth, db, provider;
+
+    // Helper: Safe avatar URL check
+    function safePhotoUrl(url) {
+      return typeof url === "string" && url.startsWith("https://")
+        ? url
+        : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23cbd5e1'/%3E%3C/svg%3E";
+    }
+
+    // Helper: Format timestamp
+    function formatDate(ts) {
+      if (!ts) return "Just now";
+      const date = ts.toDate ? ts.toDate() : new Date(ts);
+      return date.toLocaleString(undefined, {
+        month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    // Render Header Auth Controls
+    function renderAuthUI() {
+      authArea.innerHTML = "";
+      if (currentUser) {
+        const pill = document.createElement("div");
+        pill.className = "user-pill";
+
+        const img = document.createElement("img");
+        img.className = "avatar";
+        img.src = safePhotoUrl(currentUser.photoURL);
+        img.alt = currentUser.displayName || "User";
+
+        const name = document.createElement("span");
+        name.textContent = currentUser.displayName || "Member";
+
+        const signOutBtn = document.createElement("button");
+        signOutBtn.className = "btn-outline";
+        signOutBtn.textContent = "Sign out";
+        signOutBtn.addEventListener("click", () => signOut(auth));
+
+        pill.append(img, name);
+        authArea.append(pill, signOutBtn);
+
+        composerCard.classList.remove("hidden");
+        signInPrompt.classList.add("hidden");
+      } else {
+        const btn = document.createElement("button");
+        btn.className = "btn-google";
+        btn.textContent = "Sign in with Google";
+        btn.addEventListener("click", handleSignIn);
+        authArea.appendChild(btn);
+
+        composerCard.classList.add("hidden");
+        signInPrompt.classList.remove("hidden");
+      }
+    }
+
+    // Render Posts Safely (prevents XSS)
+    function renderPosts() {
+      feedEl.innerHTML = "";
+      const filtered = activeCategory === "All"
+        ? allPosts
+        : allPosts.filter((p) => p.category === activeCategory);
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "card empty-state";
+        empty.textContent = "No posts in this category yet. Start the conversation!";
+        feedEl.appendChild(empty);
+        return;
+      }
+
+      for (const post of filtered) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        // Header
+        const header = document.createElement("div");
+        header.className = "post-header";
+
+        const authorWrap = document.createElement("div");
+        authorWrap.className = "post-author";
+
+        const avatar = document.createElement("img");
+        avatar.className = "avatar";
+        avatar.src = safePhotoUrl(post.authorPhoto);
+        avatar.alt = post.authorName || "Member";
+
+        const meta = document.createElement("div");
+        const authorName = document.createElement("div");
+        authorName.className = "post-author-name";
+        authorName.textContent = post.authorName || "Anonymous";
+
+        const time = document.createElement("div");
+        time.className = "post-time";
+        time.textContent = formatDate(post.createdAt);
+
+        meta.append(authorName, time);
+        authorWrap.append(avatar, meta);
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = post.category || "General";
+
+        header.append(authorWrap, badge);
+
+        // Body
+        const body = document.createElement("div");
+        body.className = "post-body";
+        body.textContent = post.text;
+
+        // Actions
+        const actions = document.createElement("div");
+        actions.className = "post-actions";
+
+        const likes = Array.isArray(post.likes) ? post.likes : [];
+        const hasLiked = currentUser && likes.includes(currentUser.uid);
+
+        const likeBtn = document.createElement("button");
+        likeBtn.className = `like-btn ${hasLiked ? "liked" : ""}`;
+        likeBtn.textContent = `▲ ${likes.length} ${likes.length === 1 ? "Like" : "Likes"}`;
+        likeBtn.addEventListener("click", () => handleToggleLike(post.id, hasLiked));
+
+        actions.appendChild(likeBtn);
+
+        if (currentUser && currentUser.uid === post.uid) {
+          const delBtn = document.createElement("button");
+          delBtn.className = "delete-btn";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => handleDeletePost(post.id));
+          actions.appendChild(delBtn);
+        }
+
+        card.append(header, body, actions);
+        feedEl.appendChild(card);
+      }
+    }
+
+    // Auth handler
+    async function handleSignIn() {
+      if (!isConfigured) {
+        alert("Please add your Firebase configuration in index.html first.");
+        return;
+      }
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error("Sign-in error:", err);
+        alert("Sign-in failed: " + err.message);
+      }
+    }
+
+    // Create post
+    postForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !isConfigured) return;
+
+      const text = postInput.value.trim();
+      if (!text) return;
+
+      publishBtn.disabled = true;
+      try {
+        await addDoc(collection(db, "posts"), {
+          text,
+          category: categorySelect.value,
+          uid: currentUser.uid,
+          authorName: currentUser.displayName || "Member",
+          authorPhoto: currentUser.photoURL || "",
+          likes: [],
+          createdAt: serverTimestamp()
+        });
+        postInput.value = "";
+      } catch (err) {
+        console.error("Post error:", err);
+        alert("Could not publish post: " + err.message);
+      } finally {
+        publishBtn.disabled = false;
+      }
+    });
+
+    // Like / Unlike post
+    async function handleToggleLike(postId, hasLiked) {
+      if (!isConfigured) return;
+      if (!currentUser) {
+        handleSignIn();
+        return;
+      }
+      try {
+        await updateDoc(doc(db, "posts", postId), {
+          likes: hasLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+        });
+      } catch (err) {
+        console.error("Like error:", err);
+      }
+    }
+
+    // Delete post
+    async function handleDeletePost(postId) {
+      if (!confirm("Delete this post?")) return;
+      try {
+        await deleteDoc(doc(db, "posts", postId));
+      } catch (err) {
+        console.error("Delete error:", err);
+        alert("Could not delete post.");
+      }
+    }
+
+    // Category filter buttons
+    filterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      filterBar.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderPosts();
+    });
+
+    document.getElementById("promptSignInBtn").addEventListener("click", handleSignIn);
+    document.getElementById("signInBtn").addEventListener("click", handleSignIn);
+
+    // Initialize Firebase or Preview Mode
+    if (isConfigured) {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      provider = new GoogleAuthProvider();
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        renderAuthUI();
+        renderPosts();
+      });
+
+      const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      onSnapshot(postsQuery, (snapshot) => {
+        allPosts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderPosts();
+      });
+    } else {
+      setupBanner.classList.remove("hidden");
+      allPosts = [
+        {
+          id: "demo-1",
+          authorName: "Community Admin",
+          category: "General",
+          text: "Welcome to the Community Hub! Connect your Firebase config to start signing in with Google and posting live.",
+          likes: ["1", "2", "3"],
+          createdAt: Date.now()
+        },
+        {
+          id: "demo-2",
+          authorName: "Alex Rivera",
+          category: "Question",
+          text: "What features should we build next—threaded replies, member profiles, or image uploads?",
+          likes: ["1"],
+          createdAt: Date.now() - 3600 * 1000
+        }
+      ];
+      renderAuthUI();
+      renderPosts();
+    }
+  </script>
+</body>
+</html>
